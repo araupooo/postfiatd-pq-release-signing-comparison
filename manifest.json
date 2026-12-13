@@ -1,0 +1,26 @@
+{
+  "benchmark_summary": "ALL_CHECKS: OK (15/15 sets, run1 scale=1, run2 scale=5)",
+  "claims": {
+    "ANALYSIS": 1,
+    "HARNESS": 10,
+    "SOURCE": 3,
+    "UNSUPPORTED": 1,
+    "UNTESTABLE": 2,
+    "UNTESTED": 1
+  },
+  "drill_summary": "DRILL_SUMMARY pass=17 fail=0",
+  "files_in_sha256sums": 19,
+  "findings": {
+    "HIGH": 1,
+    "LOW": 2,
+    "MEDIUM": 2
+  },
+  "liboqs_commit": "5a1a854b0dc9f2141bdc771c555ee60c37950183",
+  "liboqs_version": "0.16.0",
+  "parameter_sets": 15,
+  "pinned_commit": "0085a1ff885d6a446369cf73a4430f75af22be55",
+  "primary_digest": "4d16affa266c8187d5b1f87a01730081775b87fb5dc398741e428cadcc138fef",
+  "primary_digest_definition": "sha256(SHA256SUMS file)",
+  "recommendation": "hybrid Ed25519+ML-DSA-65 online; add SLH-DSA-SHAKE-128s offline root only",
+  "upstream": "https://github.com/postfiatorg/postfiatd.git"
+}
