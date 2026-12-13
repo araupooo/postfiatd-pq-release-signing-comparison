@@ -1,0 +1,125 @@
+date_utc: 2026-12-13T22:34:25Z
+platform: Linux-7.0.0-56-generic-x86_64-with-glibc2.39
+machine: x86_64
+python: 3.12.3
+cc: cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+liboqs_build: present
+compile_cmd: cc -O3 -Wall -Wextra -I<liboqs>/include release_sign.c <liboqs>/lib/liboqs.so -lcrypto -o release_sign
+artifact postfiatd-linux-x86_64.tar.gz bytes=98304 sha256=5e601919108dfd97f5f5c3d3f07b82f06925393da8654e13c53d1c0839ffef02
+artifact postfiatd-linux-arm64.tar.gz bytes=102400 sha256=861fea9dc0b7b60a7421a59bffec2dcaa014e79c4b59a3655b7089a081017a6b
+artifact SHA256SUMS.release bytes=1280 sha256=04e97db570f34dec32a85dc6466b31798050921094b08df7d9bddbe634c12bd8
+$ openssl genpkey -algorithm ed25519 -out edA.sk -> exit 0
+$ openssl pkey -in edA.sk -pubout -out edA.pk -> exit 0
+$ release_sign keygen ML-DSA-65 mlA.pk mlA.sk -> exit 0
+keygen_ok alg=ML-DSA-65 public_key=1952 secret_key=4032
+$ release_sign keygen SLH_DSA_PURE_SHAKE_128S slhA.pk slhA.sk -> exit 0
+keygen_ok alg=SLH_DSA_PURE_SHAKE_128S public_key=32 secret_key=64
+key_A_ed_pk_sha256: b41bd7da48858f1f4d53dd37f27694f72594857136ce79694045ef9e2b406aa3
+key_A_ml_pk_sha256: 7318cbb757bfeab68b6627e9e1d1b0306d35c5d874dc06a0497577bbd45fdbb3
+key_A_slh_pk_sha256: e470936cb2374c2001e3bb48e7e9fbba629958ebd509718e0f53242ab5aa81c0
+$ openssl genpkey -algorithm ed25519 -out edB.sk -> exit 0
+$ openssl pkey -in edB.sk -pubout -out edB.pk -> exit 0
+$ release_sign keygen ML-DSA-65 mlB.pk mlB.sk -> exit 0
+keygen_ok alg=ML-DSA-65 public_key=1952 secret_key=4032
+$ release_sign keygen SLH_DSA_PURE_SHAKE_128S slhB.pk slhB.sk -> exit 0
+keygen_ok alg=SLH_DSA_PURE_SHAKE_128S public_key=32 secret_key=64
+key_B_ed_pk_sha256: 6a8ddaea96a2bccc9b580fb2e87cef8c6cdf4e07bd6822b99ad1c24a71145563
+key_B_ml_pk_sha256: f6d4268686ad0339de24b629d2e08f19f80b6b225ca7735088a8733a5dc29c5d
+key_B_slh_pk_sha256: 5ad441e1bf3ffbc645bebfda8cfabbb39c13b42e754511146bd38b44b70523a2
+manifest_sha256: 5d83f115c2f75da3d26cc58492b9bcf95df1fd5de41db47d4cf124399739dda5
+$ openssl pkeyutl -sign -inkey edA.sk -rawin -in manifest.json -out sig.ed -> exit 0
+$ release_sign sign ML-DSA-65 mlA.sk manifest.json sig.ml -> exit 0
+sign_ok alg=ML-DSA-65 signature=3309
+$ release_sign sign SLH_DSA_PURE_SHAKE_128S slhA.sk manifest.json sig.slh -> exit 0
+sign_ok alg=SLH_DSA_PURE_SHAKE_128S signature=7856
+signature_ed bytes=64 sha256=bc5a434a8e299c6a3494cb3e34f8f1eccfefd5c8a9cbd29a324516cc7171ce7f
+signature_ml bytes=3309 sha256=5be0fb68df53814e1a309fdc0d765efcc738e15a1ff3e70a50d27f098c0de15f
+signature_slh bytes=7856 sha256=ee03a85e9b63022f582ba2502763d4d0c250220583b19f4511d9429a2bd79283
+$ openssl pkeyutl -verify -pubin -inkey edA.pk -rawin -in vmsg -sigfile vsig -> exit 0
+Signature Verified Successfully
+$ release_sign verify ML-DSA-65 mlA.pk vmsg vsig -> exit 0
+verify_ok alg=ML-DSA-65
+$ release_sign verify SLH_DSA_PURE_SHAKE_128S slhA.pk vmsg vsig -> exit 0
+verify_ok alg=SLH_DSA_PURE_SHAKE_128S
+bundle_accept: True ok
+PASS hybrid_and_accept
+tamper_artifact: False artifact_digest_mismatch_postfiatd-linux-x86_64.tar.gz
+PASS tamper_artifact_rejected
+$ openssl pkeyutl -verify -pubin -inkey edA.pk -rawin -in vmsg -sigfile vsig -> exit 1
+Signature Verification Failure
+tamper_manifest: False signature_invalid_ed
+PASS tamper_manifest_rejected
+$ openssl pkeyutl -verify -pubin -inkey edA.pk -rawin -in vmsg -sigfile vsig -> exit 1
+Signature Verification Failure
+tamper_signature_ed: verify=False
+PASS tamper_signature_ed_rejected
+$ release_sign verify ML-DSA-65 mlA.pk vmsg vsig -> exit 1
+verify_reject alg=ML-DSA-65
+tamper_signature_ml: verify=False
+PASS tamper_signature_ml_rejected
+$ release_sign verify SLH_DSA_PURE_SHAKE_128S slhA.pk vmsg vsig -> exit 1
+verify_reject alg=SLH_DSA_PURE_SHAKE_128S
+tamper_signature_slh: verify=False
+PASS tamper_signature_slh_rejected
+$ openssl pkeyutl -verify -pubin -inkey edB.pk -rawin -in vmsg -sigfile vsig -> exit 1
+Signature Verification Failure
+wrong_key_ed: verify=False
+PASS wrong_key_ed_rejected
+$ release_sign verify ML-DSA-65 mlB.pk vmsg vsig -> exit 1
+verify_reject alg=ML-DSA-65
+wrong_key_ml: verify=False
+PASS wrong_key_ml_rejected
+$ release_sign verify SLH_DSA_PURE_SHAKE_128S slhB.pk vmsg vsig -> exit 1
+verify_reject alg=SLH_DSA_PURE_SHAKE_128S
+wrong_key_slh: verify=False
+PASS wrong_key_slh_rejected
+$ openssl pkeyutl -verify -pubin -inkey edA.pk -rawin -in vmsg -sigfile vsig -> exit 1
+Signature Verification Failure
+truncated_signature_ed: verify=False
+PASS truncated_signature_ed_rejected
+$ release_sign verify ML-DSA-65 mlA.pk vmsg vsig -> exit 1
+verify_reject alg=ML-DSA-65
+truncated_signature_ml: verify=False
+PASS truncated_signature_ml_rejected
+$ release_sign verify SLH_DSA_PURE_SHAKE_128S slhA.pk vmsg vsig -> exit 1
+verify_reject alg=SLH_DSA_PURE_SHAKE_128S
+truncated_signature_slh: verify=False
+PASS truncated_signature_slh_rejected
+downgrade_classical_only: False downgrade_missing_ml
+PASS downgrade_classical_only_rejected
+downgrade_pq_only: False downgrade_missing_ed
+PASS downgrade_pq_only_rejected
+downgrade_single_pq: False downgrade_missing_slh
+PASS downgrade_single_pq_rejected
+manifest_sha256: 67bdf3a582dfa4f2b9d42ed7f42001eca172fc496ade76d0316d90a67a2e9e66
+$ openssl pkeyutl -sign -inkey edA.sk -rawin -in manifest.json -out sig.ed -> exit 0
+$ release_sign sign ML-DSA-65 mlA.sk manifest.json sig.ml -> exit 0
+sign_ok alg=ML-DSA-65 signature=3309
+$ release_sign sign SLH_DSA_PURE_SHAKE_128S slhA.sk manifest.json sig.slh -> exit 0
+sign_ok alg=SLH_DSA_PURE_SHAKE_128S signature=7856
+signature_ed bytes=64 sha256=f9f317852206ee70852aa0a29eaeb69cd6da5ad2fac9b608fcb9bfdd83502d92
+signature_ml bytes=3309 sha256=e632ad527f335e9f7877a2b240253a58d28f6f01f09eaeb8105b29d71d954506
+signature_slh bytes=7856 sha256=0de6f60fe84b595e0eec17fb89efffe9a742a684debaaec90a722a5d7c778d8b
+rollback: False rollback
+PASS rollback_rejected
+manifest_sha256: 5d83f115c2f75da3d26cc58492b9bcf95df1fd5de41db47d4cf124399739dda5
+$ openssl pkeyutl -sign -inkey edB.sk -rawin -in manifest.json -out sig.ed -> exit 0
+$ release_sign sign ML-DSA-65 mlB.sk manifest.json sig.ml -> exit 0
+sign_ok alg=ML-DSA-65 signature=3309
+$ release_sign sign SLH_DSA_PURE_SHAKE_128S slhB.sk manifest.json sig.slh -> exit 0
+sign_ok alg=SLH_DSA_PURE_SHAKE_128S signature=7856
+signature_ed bytes=64 sha256=b51aa243935f25b5b26bd146ea8d729de194150910b9301763f4999969000068
+signature_ml bytes=3309 sha256=de9bcdd1420631f72249026a09319b2599378edadb38575a3040cf41cc2e7961
+signature_slh bytes=7856 sha256=98d866f2783f4ec72c48c730ad346f941883c53c3bbb28ebf5f40fa190716568
+$ openssl pkeyutl -verify -pubin -inkey edB.pk -rawin -in vmsg -sigfile vsig -> exit 0
+Signature Verified Successfully
+$ release_sign verify ML-DSA-65 mlB.pk vmsg vsig -> exit 0
+verify_ok alg=ML-DSA-65
+$ release_sign verify SLH_DSA_PURE_SHAKE_128S slhB.pk vmsg vsig -> exit 0
+verify_ok alg=SLH_DSA_PURE_SHAKE_128S
+rotation_accept: True ok
+PASS rotation_accepted
+DRILL_SUMMARY pass=17 fail=0
+DRILL: OK
+peak_child_rss_kib: 31636
+harness_exit_code: 0
